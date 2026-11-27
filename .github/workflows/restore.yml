@@ -12,11 +12,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: assetsbr
-      - name: Create releases (oldest first, newest last)
+      - name: Recreate the two oldest releases (only these two tags are touched)
         run: |
-          for v in 2.1.0 2.1.1 2.1.2 2.1.3 2.1.4 2.1.5; do
-            extra=""
-            [ "$v" = "2.1.5" ] && extra="rel/latest.json --latest"
-            gh release create "v$v" "rel/Aneris_${v}_x64-setup.exe" "rel/Aneris_${v}_x64-setup.exe.sig" $extra \
-              --target main --title "Aneris $v" --notes "Aneris $v"
-          done
+          test -s old/v2/Aneris_v2_x64-setup.exe
+          test -s old/v0.1.0/Aneris_0.1.0_x64-setup.exe
+          for t in v2 v0.1.0; do gh release delete "$t" --cleanup-tag -y; done
+          gh release create v0.1.0 old/v0.1.0/* --target main --latest=false --title "Aneris v0.1.0" \
+            --notes "First public release. AI answers through your own claude/codex CLI (no API key), local speech recognition, screenshot context, interview mode, hidden from screen capture/recording. See the README for install and usage."
+          gh release create v2 old/v2/* --target main --latest=false --title "Aneris v2" \
+            --notes "Stealth mode (Normal / Polite / Ghost), click-to-switch Ghost typing that keeps half-typed text, cleaner header with On/Off/Recording status, and CI checks. Windows x64 installer."
