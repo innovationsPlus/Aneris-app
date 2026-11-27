@@ -1,0 +1,26 @@
+name: republish
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  republish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Keep the latest release files
+        run: |
+          mkdir keep && cd keep
+          gh release download v2.1.5 -p 'Aneris_2.1.5_x64-setup.exe' -p 'Aneris_2.1.5_x64-setup.exe.sig' -p 'latest.json'
+          ls -la
+      - name: Remove old releases and tags
+        run: |
+          for t in $(gh release list --limit 100 --json tagName --jq '.[].tagName'); do
+            gh release delete "$t" --cleanup-tag -y
+          done
+      - uses: actions/checkout@v4
+      - name: Publish v2.1.5
+        run: |
+          gh release create v2.1.5 keep/* --target "${{ github.sha }}" --title "Aneris 2.1.5" \
+            --notes "Ghost mode: Ctrl+V pastes and Ctrl+C copies while typing. Typed questions no longer send twice." --latest
