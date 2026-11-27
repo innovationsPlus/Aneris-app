@@ -1,0 +1,22 @@
+name: restore
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: assetsbr
+      - name: Create releases (oldest first, newest last)
+        run: |
+          for v in 2.1.0 2.1.1 2.1.2 2.1.3 2.1.4 2.1.5; do
+            extra=""
+            [ "$v" = "2.1.5" ] && extra="rel/latest.json --latest"
+            gh release create "v$v" "rel/Aneris_${v}_x64-setup.exe" "rel/Aneris_${v}_x64-setup.exe.sig" $extra \
+              --target main --title "Aneris $v" --notes "Aneris $v"
+          done
