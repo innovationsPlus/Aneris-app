@@ -1,0 +1,17 @@
+name: publish
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: assetsbr3
+      - name: Create release
+        run: |
+          gh release create v2.1.9 rel/Aneris_2.1.9_x64-setup.exe rel/Aneris_2.1.9_x64-setup.exe.sig rel/latest.json             --target main --title "Aneris 2.1.9" --notes "Aneris 2.1.9" --latest
